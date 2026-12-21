@@ -1,0 +1,30 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: go-service
+  labels:
+    release: monitoring
+spec:
+  selector:
+    matchLabels: {app: go-service}
+  endpoints:
+    - port: http
+      path: /prom
+      interval: 15s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: go-service-alerts
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: go-service
+      rules:
+        - alert: HighAnomalyRate
+          expr: sum(increase(anomalies_total[1m])) > 5
+          for: 30s
+          labels: {severity: warning}
+          annotations:
+            summary: "Больше 5 аномалий в минуту"

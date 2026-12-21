@@ -1,0 +1,17 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: loadtest
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: ab
+          image: httpd:2.4
+          command: ["sh", "-c"]
+          args:
+            - |
+              echo '{"timestamp":1,"cpu":50,"rps":100}' > /tmp/p.json
+              ab -t 300 -n 10000000 -c 50 -p /tmp/p.json -T application/json http://go-service:8080/metrics
